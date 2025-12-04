@@ -1,0 +1,86 @@
+fix main board page layout. Try adding board and cards horizontally = NOT RESOLVED PLEASE DON'T ASK ME TO FIX GUI I WILL CRY
+Figure out why cards in set box aren't working = RESOLVED
+cards not ipdating - check if just gui or player as well - RESOLVED
+
+Issues fixed so far
+1. Mixed Responsibilities
+UI rendering, game logic, and agent decisions all live in Game_Renderer. This violates separation of concerns - RESOLVED
+
+2. Static Agent Assignment 
+Controllers is defined globally and statically assigned to players, making it hard to customize game modes - RESOLVED
+
+3. Hardcoded Agent Logic in UI
+Calls like makeRandomMove(...) directly in UI code made it hard to scale or swap agents. - RESOLVED
+
+4. Inconsistent Logic Flow
+It was unclear who takes the turn and when—sometimes handled in click, sometimes in draw_board. - DONE
+
+5. Vague Variables 
+variables like a, b, c, d, e, f - DONE
+
+Deal with jack mapping - DONE
+
+Placing one eyed jacks causing crash in game.py - RESOLVED
+
+
+check sequence function line 83 currently. Don't pass board as a function, can be accessed by the function anyway
+
+
+
+#####################################################################################################
+recognition of two sequences is wrong. check sequence function - NOT DONE
+
+isolate move validation and card adjustments logic in board. Can't simulate future board states if cards are adjusted during lookahead - DONE
+
+
+#########################################################################################################
+Minimax 
+- Minimax with full game knowldge - for benchmarking and testing if heuristics are working - implemented
+- Minimax with random opponent modeling - deck - card in your hands - cards on board = unseen cards 
+    - draw samples of random hands and simulate
+- Discuss Bayesian probability distribution - Computationally intensive 
+- MCTS 
+
+
+problems 
+fucntiosn like get opponent positions and empty positions and winner can't work for simulated game (relying on original game state) - Solved
+
+
+
+Minimax
+#is_game_over needs to be updated - currently only checking if deck is empty or board is full - either move play and play turn to board or update game over variable in board through game.py - DONE
+#need better heuristics/static evaluator for minimax - Looks better <: 
+#need to accommodate random agent modeling - Done
+#need to accommodate Bayesian belief modeling - Needs to be plugged into main algo - PLUGGED IN
+#need to maybe test genetic algorithm - AAAAAAAAAAAA
+#Jacks not working probably - Still need to test - Working properly now
+
+
+#################################################################
+#07/07/2025
+#Minimax workflow updated for threads but crashes after 12th-15th iteration. Likely a small bug - Bug identified: player holding a hand full of dead cards - solution: implemented dead card handling function before players take turn but issue not resolved - RESOLVED minor conditional statement issue
+#Bayesian model currently modelling possible combinations using deck but other players already holding 5 cards. distributed at game start. deck should factor in these cards as well. So deck - cards in minimax hands + cards in opponent hands - opponent observed/used cards? - RESOLVED
+#CHECK IF MINIMAX IS GOING BONKERS AT ODD DEPTHS - Taking an eternity at depth 5 - try colab - FIXED - was in fact going bonkers at odd depths. Problems: Player and Move tracking inconsistent, plus +- sign issue when calculating score with static evaluator 
+
+
+09/07/2025
+difference between simulation deck and actual deck jumps from 5 to > 5 after a certain point - check why that is happening. At the very least, actual deck should go down by 2 after every round but there are rounds where it's only going down by 1 (should not be possible) if each player moves and replaces used card. Dead card function not working in headless_main - debug - Working fine. Actual deck goes down by 2 at least every round. Simulation deck logic working okay. WHY IS REPLACE DEAD CARD LOGIC NOT WORKING FOR RANDOM MINIMAX - Working 
+
+11/07/2025
+is_valid_move not working for minimax. Minimax sending a card and position to function. if position is occupied, is_valid move simply checking if player holds removing card and removes chip AND places player chip in that place. - MINIMAX SHOULD NOT BE COMING UP WITH ILLEGITIMATE MOVES IF BOARD STATE IS UPDATED AND USED PROPERLY. DEAD CARDS ARE BEING REMOVED AT THE START OF EACH ROUND. ONCE IS_VALID_MOVE FUNCTION IS DEBUGGED CHECK IF MINIMAX IS MAKING INVALID MOVES. CHECK WHY.
+
+
+22/07/2025
+Detailed logging implemented for simulations
+Full knowldge minimax working - benchmark performance metrics
+Random opponent modelling minimax agent - working
+Bayesian working - Likelihood logic can be/needs to be improved. 
+Code refactored and made modular - DONE easier to read now
+NEW BUG: A LOT MORE DRAWS FOR RANDOM AND BAYESIAN AGENT. Detailed logs show something weird. Everytime a game is a draw, according to the logs player hand is empty but the players are still making a move???? AAAAAAAAAAAAA - new bug - wasn't happening earlier. retrace steps and log. May have been caused by the refactoring? (not happening for full knowldge agent, possibly a simulation logic bug?)  - Recreate error
+
+Thoughts
+increase sample size for sample hands from 100 to maybe 10000. 
++ possible to get possible hands based on last move/action? action = 5,2 - check all combinations of 5 in each direction. sliding window approach but sample hands will not have jacks with this approach. Is there a way to work around this problem.  if Likelihood starts representing strategic value on board, can it have the sam effect 
+
+
+strategy .replace deadcards - check if simulation deck is being altered

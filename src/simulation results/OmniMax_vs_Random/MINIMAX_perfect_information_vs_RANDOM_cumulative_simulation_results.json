@@ -1,0 +1,13 @@
+[
+    {
+        "draws": 0,
+        "1": {
+            "player_name": "MINIMAX_perfect_information",
+            "wins": 96
+        },
+        "2": {
+            "player_name": "RANDOM",
+            "wins": 4
+        }
+    }
+]
